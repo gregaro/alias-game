@@ -38,6 +38,7 @@ from pathlib import Path
 # is stdlib-only.
 sys.path.insert(0, str(Path(__file__).parent.parent / "scorer"))
 from normalize import matches  # noqa: E402
+from agent import load_skill  # noqa: E402
 
 GATE_NAMES = ("leak", "translation", "armenian", "teaser_length",
               "no_punching", "facts")
@@ -66,8 +67,13 @@ class HintSpec:
 
     name = "hints"
 
-    def __init__(self, orch, settings: dict, variants: dict | None = None):
+    def __init__(self, orch, settings: dict, variants: dict | None = None,
+                 spicy: set | None = None):
         self.orch = orch
+        # Words under the spicy-episode experiment: the writer and critic get
+        # an extra skill block for these words only. Everything else (gates,
+        # solver, ranking) is identical, so spicy hints are graded as hard.
+        self.spicy = set(spicy or ())
         self.accept_min_score = settings.get("accept_min_score", 4)
         # word -> hand-curated accepted answers from past episodes. Without
         # these the solver is judged more harshly than a viewer: on a real
@@ -76,13 +82,20 @@ class HintSpec:
         # scored as "too obscure" for a hint ladder that was working.
         self.variants = variants or {}
 
+    def _addendum(self, word: str, role: str) -> dict:
+        """kwargs that switch a call to its spicy skill block, or nothing."""
+        if word not in self.spicy:
+            return {}
+        return {"system_addendum": load_skill(f"spicy_hint_{role}"), "spicy": True}
+
     # ---------------------------------------------------------------- produce
 
     def produce(self, word: str, previous, trace, rnd: int) -> dict:
         if previous is None:
             result = self.orch.run("hint_generator", f"WORD: {word}",
                                    persist=False, trace=trace,
-                                   target=word, round=rnd, role="generator")
+                                   target=word, round=rnd, role="generator",
+                                   **self._addendum(word, "writer"))
         else:
             result = self.orch.run(
                 "hint_generator",
@@ -95,6 +108,7 @@ class HintSpec:
                 context=self._review_context(previous),
                 persist=False, trace=trace,
                 target=word, round=rnd, role="generator",
+                **self._addendum(word, "writer"),
             )
 
         hints = result.get("hints")
@@ -221,6 +235,7 @@ class HintSpec:
             },
             persist=False, trace=trace,
             target=word, round=rnd, role="critic",
+            **self._addendum(word, "critic"),
         )
 
         gates.update({k: v for k, v in (review.get("gates") or {}).items()

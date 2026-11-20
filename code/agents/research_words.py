@@ -25,6 +25,10 @@ load_dotenv()  # load API keys before building any model
 import db
 from fetch_topics import fetch_all
 from orchestrator import Orchestrator
+from agent import load_skill
+
+sys.path.insert(0, str(Path(__file__).parent.parent))   # code/, for episode.py
+import episode
 
 # Reuse the scorer's Armenian normalizer for recent-word dedup, so the avoid
 # list collapses the same word written different ways (փռշտալ / Փռշտալ,
@@ -113,7 +117,28 @@ def recent_words(max_runs: int = 3) -> list[str]:
     return words
 
 
-def pick_show_set(candidates: list[dict], word_count: int = WORD_COUNT) -> list[dict]:
+MAX_POLITICAL_SPICY = 2   # political MOMENTS per show, however many spicy words
+
+
+def pick_spicy(candidates: list[dict], n: int) -> list[dict]:
+    """Up to n spicy words by lot, at most MAX_POLITICAL_SPICY political.
+    Spicy words are the experiment, so they are guaranteed a seat rather than
+    left to the wildcard lottery (which would often drop them)."""
+    spicy = [c for c in candidates if c.get("spicy")]
+    chosen, political = [], 0
+    for c in random.sample(spicy, len(spicy)):
+        if len(chosen) >= n:
+            break
+        if c.get("spicy_kind") == "political":
+            if political >= MAX_POLITICAL_SPICY:
+                continue
+            political += 1
+        chosen.append(c)
+    return chosen
+
+
+def pick_show_set(candidates: list[dict], word_count: int = WORD_COUNT,
+                  spicy_count: int = 0) -> list[dict]:
     """Randomly sample the show set from the candidate pool. Trend picks are
     kept (they're the timely part, capped at MAX_TREND_WORDS anyway);
     wildcards are drawn by lot so consecutive runs diverge even when the
@@ -123,12 +148,14 @@ def pick_show_set(candidates: list[dict], word_count: int = WORD_COUNT) -> list[
     a domain the model over-filled (4 famous Armenians...) can't dominate
     the show. A second pass relaxes the cap only if the pool is too narrow
     to fill the set otherwise."""
-    trends = [c for c in candidates if c.get("source_topic") != "wildcard"]
+    spicy = pick_spicy(candidates, spicy_count) if spicy_count else []
+    rest = [c for c in candidates if c not in spicy and not c.get("spicy")]
+    trends = [c for c in rest if c.get("source_topic") != "wildcard"]
     trends = trends[:MAX_TREND_WORDS]
-    wildcards = [c for c in candidates if c.get("source_topic") == "wildcard"]
+    wildcards = [c for c in rest if c.get("source_topic") == "wildcard"]
 
-    used_domains = {c.get("domain", "").lower() for c in trends}
-    chosen = list(trends)
+    used_domains = {c.get("domain", "").lower() for c in trends + spicy}
+    chosen = trends + spicy
     for c in random.sample(wildcards, len(wildcards)):  # shuffled copy
         if len(chosen) >= word_count:
             break
@@ -151,6 +178,8 @@ def main():
     p = argparse.ArgumentParser(description="Stage 1: pick the show's words.")
     p.add_argument("--words", type=int, default=WORD_COUNT, metavar="N",
                    help=f"words in the show (default {WORD_COUNT})")
+    p.add_argument("--spicy", type=int, default=None, metavar="N",
+                   help="override the current episode's meta.json spicy_words")
     args = p.parse_args()
     if args.words < 1:
         raise SystemExit("--words must be at least 1")
@@ -159,6 +188,11 @@ def main():
     candidate_count = max(CANDIDATE_COUNT, round(word_count * 2))
     n_domains = min(len(DOMAINS), max(FOCUS_DOMAINS_PER_RUN, word_count // 2))
     print(f"Show size: {word_count} words (pool {candidate_count}, {n_domains} focus domains)")
+
+    spicy_n = args.spicy if args.spicy is not None else episode.spicy_count()
+    if spicy_n:
+        print(f"SPICY EXPERIMENT: {spicy_n} celebrity/political-moment word(s), "
+              f"max {MAX_POLITICAL_SPICY} political")
 
     topics = fetch_all()
     if not topics:
@@ -194,15 +228,21 @@ def main():
             "count": candidate_count,
             "max_trend_words": MAX_TREND_WORDS,
             "focus_domains": focus,
+            **({"spicy_count": spicy_n} if spicy_n else {}),
         },
         persist=False,
+        **({"system_addendum": load_skill("spicy_research")} if spicy_n else {}),
     )
 
     candidates = result.get("words", [])
     print(f"\nCandidate pool ({len(candidates)}): "
           f"{', '.join(c['word'] for c in candidates)}")
 
-    show_set = {"words": pick_show_set(candidates, word_count)}
+    show_set = {"words": pick_show_set(candidates, word_count, spicy_n)}
+    got = sum(1 for w in show_set["words"] if w.get("spicy"))
+    if spicy_n and got < spicy_n:
+        print(f"\nNOTE: asked for {spicy_n} spicy word(s), pool had {got} usable. "
+              "Re-run stage 1 for more.")
     if len(show_set["words"]) < word_count:
         print(f"\nWARNING: only {len(show_set['words'])} of {word_count} words — "
               "the pool was too small. Re-run stage 1.")

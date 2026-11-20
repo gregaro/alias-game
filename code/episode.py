@@ -129,6 +129,18 @@ def public_number(name: str) -> int | None:
     return n if isinstance(n, int) else None
 
 
+def spicy_count(name: str | None = None) -> int:
+    """Spicy-experiment words this episode should contain (meta.json
+    `spicy_words`, default 0). Read from the CURRENT episode when no name is
+    given; a missing episode or file just means no experiment."""
+    try:
+        f = EPISODES_DIR / resolve_name(name) / META
+        n = json.loads(f.read_text(encoding="utf-8")).get("spicy_words", 0)
+    except (SystemExit, ValueError, OSError):
+        return 0
+    return n if isinstance(n, int) and n > 0 else 0
+
+
 def next_public_number() -> int:
     """The public number the next aired show takes."""
     return max((public_number(e) or 0 for e in list_episodes()), default=0) + 1

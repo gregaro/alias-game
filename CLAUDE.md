@@ -394,6 +394,25 @@ triggered"), but a stale source had no idea what that phase meant.
   `display: none`: an element leaving the flex row shifts the text sideways for
   a frame, which reads as a glitch on stream.
 
+## Spicy-words experiment (opt-in per episode)
+
+`meta.json` `"spicy_words": N` (set with `new_episode.py --spicy N`, or
+`research_words.py --spicy N` to override) makes N words celebrity /
+political-MOMENT words with sharper hints; max 2 political. Stage 1 gets
+`skills/spicy_research`, tags words `spicy: true`, and the picker guarantees
+them a seat. Stage 2 gives ONLY those words the `spicy_hint_writer` /
+`spicy_hint_critic` addenda (appended to the system prompt per call via
+`system_addendum`; default skills are untouched). The `spicy` flag flows into
+questions.json so chat volume and solve rates can be compared per word in the
+logs. Hard limits live in the addenda: public persona only, no
+appearance/family/health/ethnicity/religion/private life, non-partisan, facts
+must be certain. A human reads every spicy hint before render — the solver and
+critic cannot judge local sensitivity. `generate_hints.py --word W --spicy`
+tests one word. Stage 4 (show script) is NOT spicy-aware yet.
+
+Trend topics now also include news.am headlines (`fetch_armenian_news`): the
+recency the LLM can't supply from memory.
+
 ## The agent refinement loop (refine.py / hint_loop.py)
 
 Stage 2 is a real agent loop, not a script with an LLM call in it. Per word:

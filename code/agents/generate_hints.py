@@ -77,11 +77,12 @@ def _refine_one(spec, entry, trace, settings):
         return entry, None, exc
 
 
-def dry_run(word: str) -> None:
+def dry_run(word: str, spicy: bool = False) -> None:
     """One word, printed, nothing saved. Still writes a trace."""
     orch = Orchestrator()
     settings = orch.settings("refinement")
-    spec = HintSpec(orch, settings, known_variants())
+    spec = HintSpec(orch, settings, known_variants(),
+                    spicy={word} if spicy else None)
     with Trace("dryrun") as trace:
         result = refine(spec, word, trace,
                         max_rounds=settings.get("max_rounds", 3),
@@ -108,10 +109,12 @@ def main():
                    help="refine ONE word and print the result without touching "
                         "the DB — the cheap way to sanity-check the loop or a "
                         "prompt change (~4 calls instead of ~40)")
+    p.add_argument("--spicy", action="store_true",
+                   help="with --word: use the spicy experiment rules")
     args = p.parse_args()
 
     if args.word:
-        return dry_run(args.word)
+        return dry_run(args.word, args.spicy)
 
     word_set = db.latest_state("trend_researcher", "last_output")
     if not word_set or not word_set.get("words"):
@@ -119,8 +122,12 @@ def main():
 
     orch = Orchestrator()
     settings = orch.settings("refinement")
-    spec = HintSpec(orch, settings, known_variants())
     entries = word_set["words"]
+    # Words stage 1 marked spicy get the sharper writer/critic rules.
+    spicy = {e["word"] for e in entries if e.get("spicy")}
+    spec = HintSpec(orch, settings, known_variants(), spicy=spicy)
+    if spicy:
+        print(f"Spicy experiment words: {', '.join(sorted(spicy))}\n")
     workers = max(1, int(settings.get("parallel_words", 4)))
 
     print(f"Refining {len(entries)} words, up to "

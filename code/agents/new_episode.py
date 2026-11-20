@@ -68,6 +68,9 @@ def main():
                    help="episode date (default: today)")
     p.add_argument("--internal", action="store_true",
                    help="rehearsal that will never air: no public episode number")
+    p.add_argument("--spicy", type=int, default=0, metavar="N",
+                   help="EXPERIMENT: N words are celebrity/political-moment "
+                        "'spicy' words with sharper hints (stored in meta.json)")
     p.add_argument("--list", action="store_true", help="list episodes and exit")
     args = p.parse_args()
 
@@ -77,6 +80,8 @@ def main():
         for name in episode.list_episodes():
             pub = episode.public_number(name)
             tag = f"public #{pub}" if pub else "internal"
+            if episode.spicy_count(name):
+                tag += f"  (spicy x{episode.spicy_count(name)})"
             print(f"  {'*' if name == cur else ' '} {name:<22} {tag}")
         print("\n  (* = current)")
         return
@@ -93,7 +98,10 @@ def main():
 
     pub = None if args.internal else episode.next_public_number()
     with open(d / episode.META, "w", encoding="utf-8") as f:
-        json.dump({"public_episode": pub}, f, indent=2)
+        meta = {"public_episode": pub}
+        if args.spicy > 0:
+            meta["spicy_words"] = args.spicy
+        json.dump(meta, f, indent=2)
         f.write("\n")
 
     episode.set_current(name)

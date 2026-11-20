@@ -12,6 +12,7 @@ Sources (time windows differ because that's all each API offers):
 - Wikipedia top reads     what people READ this week (Wikimedia API, free,
                           no key; hy edition = a specifically Armenian
                           signal; 7 daily lists aggregated by total views)
+- news.am headlines       what HAPPENED in Armenia    (RSS, free, no key)
 - YouTube trending in AM  what people WATCH          (reuses the scorer's
                           OAuth; the chart already spans several days)
 """
@@ -92,10 +93,25 @@ def fetch_youtube_trending(region: str = "AM", limit: int = 15) -> list[str]:
     return [item["snippet"]["title"] for item in resp.get("items", [])]
 
 
+NEWS_RSS = "https://news.am/arm/rss"
+
+
+def fetch_armenian_news(limit: int = 40) -> list[str]:
+    """Latest Armenian headlines (news.am, Armenian edition, ~100 items, ttl
+    3 min). The other feeds say what people search/read/watch; this one says
+    what HAPPENED in Armenia — the recency the LLM cannot supply from its own
+    memory. Headlines are whole sentences: the trend_research skill extracts
+    the guessable core (a person, an object) and never treats the claim as fact."""
+    root = ET.fromstring(_get(NEWS_RSS))
+    return [t.strip() for item in root.iter("item")
+            if (t := item.findtext("title", ""))][:limit]
+
+
 SOURCES = (
     ("google-trends", fetch_google_trends),
     ("wikipedia-hy", fetch_wikipedia),
     ("youtube-am", fetch_youtube_trending),
+    ("news-am", fetch_armenian_news),
 )
 
 

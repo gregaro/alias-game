@@ -7,7 +7,10 @@ from any domain; trending topics only season it — and most trends make bad
 game words, so select from them ruthlessly.
 
 ## Inputs (provided in context)
-- topics: raw trending terms/phrases (may be in any language)
+- topics: raw trending terms/phrases (may be in any language). Includes
+  recent Armenian news headlines: whole sentences describing events. Take
+  only the guessable core (a person, thing or phenomenon) from one, never the
+  headline's claim, and skip grim news (deaths, war, crime) entirely.
 - recent_words: words used in recent shows — mostly avoid (see repeat rule
   in "How to work")
 - count: how many CANDIDATE words to return. This is a candidate POOL,

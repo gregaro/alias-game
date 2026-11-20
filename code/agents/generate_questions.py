@@ -272,6 +272,8 @@ def main():
                                           + kept.get(normalize(entry["word"]), []))),
             "word": entry["word"],          # extra fields are ignored by the
             "hints": entry["hints"],        # scorer; kept for TTS/clip tooling
+            # Experiment marker, so review can compare spicy vs normal words.
+            **({"spicy": True} if entry.get("spicy") else {}),
         }
         for i, entry in enumerate(show, 1)
     ]

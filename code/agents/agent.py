@@ -86,12 +86,19 @@ class Agent:
         self.system_prompt = load_skill(cfg["skill"])
 
     def run(self, user_input: str, context: dict | None = None,
-            trace=None, **tags):
+            trace=None, system_addendum: str | None = None, **tags):
+        # system_addendum: extra skill text appended for THIS call only — how
+        # an experiment (spicy words) changes one word's rules without forking
+        # the agent or touching the default skill.
         human = user_input
         if context:
             human += "\n\nContext:\n" + json.dumps(context, ensure_ascii=False)
 
-        messages = [("system", self.system_prompt), ("human", human)]
+        system = self.system_prompt
+        if system_addendum:
+            system += "\n\n" + system_addendum
+            tags = {**tags, "addendum": True}
+        messages = [("system", system), ("human", human)]
         try:
             return self._invoke(self.model, messages, self.cfg, trace, tags)
         except Exception as e:
