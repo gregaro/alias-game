@@ -88,7 +88,7 @@ agents:
                                            # fall back to google/gemini-2.5-pro
     temperature: 0.9             # high on purpose: word selection should vary
                                  # run to run (reasoning dampens temp anyway)
-    max_tokens: 8000               # reasoning models spend hidden tokens
+    max_tokens: 16000               # reasoning models spend hidden tokens
                                    # before the JSON; give generous headroom
     skill: trend_research
     output: json
