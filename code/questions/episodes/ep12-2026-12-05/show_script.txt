@@ -107,7 +107,7 @@ Windows below are each exactly 25s and run back-to-back with NO gaps. Start the 
 [lead-in] Կեսն արդեն անցանք, փորձեք չզիջել դիրքերը։
 [teaser]  Հարյուր դրամանոց ծռված էքստրիմ։
 [pause 5 seconds]
-[hint]    Ամենօրյա փոխադրամիջոց, որից իջնելու համար պիտի վարորդի վրա բարձր գոռաս՝ «մի հատ աջ կպահեք»։
+[hint]    Ամենօրյա փոխադրամիջոց, որից իջնելու համար պիտի վարորդի վրա բարձր գոռաս՝ «մի հատ ստեղ կպահեք»։
 [pause 10 seconds]  (guessing time, before the next reveal)
 [viewers keep typing until the window ends]
 <<< CLOSE 0:25  (next window opens immediately)
