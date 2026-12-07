@@ -999,6 +999,9 @@ def main():
     global QUESTIONS_FILE, TIMELINE_FILE
     parser = argparse.ArgumentParser(description="Score a live episode from chat.")
     episode.add_argument(parser)
+    parser.add_argument("--broadcast-id",
+                        help="score THIS broadcast's chat (needed when several "
+                             "broadcasts exist per day); default: the active one")
     args = parser.parse_args()
 
     # Resolve the episode BEFORE anything else: running the wrong show is worse
@@ -1021,8 +1024,17 @@ def main():
     credentials = get_credentials()
     service = get_service(credentials)
 
-    print("Finding your active broadcast ...")
-    chat_id = find_live_chat_id(service)
+    if args.broadcast_id:
+        import broadcast
+        print(f"Looking up broadcast {args.broadcast_id} ...")
+        chat_id = broadcast.live_chat_id(service, args.broadcast_id)
+        if not chat_id:
+            print("No live chat for that broadcast id (wrong id, or it hasn't "
+                  "started: the chat exists once the broadcast is created/live).")
+            sys.exit(1)
+    else:
+        print("Finding your active broadcast ...")
+        chat_id = find_live_chat_id(service)
     if not chat_id:
         print("No active broadcast found. Start your live stream first "
               "(it must be live, not just scheduled), then run this again.")
