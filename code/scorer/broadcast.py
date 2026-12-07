@@ -17,6 +17,7 @@ Quota (approx, units): insert 50, bind 50, transition 50, list 1, update 50.
 """
 import argparse
 import sys
+import time
 from datetime import datetime, timezone
 
 from youtube_auth import get_service
@@ -87,6 +88,37 @@ def set_privacy(service, broadcast_id, privacy):
 def end(service, broadcast_id):
     return service.liveBroadcasts().transition(
         broadcastStatus="complete", id=broadcast_id, part="id,status").execute()
+
+
+def _wait_state(service, broadcast_id, want, tries=30):
+    for _ in range(tries):
+        if get(service, broadcast_id)["status"]["lifeCycleStatus"] in want:
+            return True
+        time.sleep(2)
+    return False
+
+
+def go_live(service, broadcast_id, stream_id):
+    """Drive ready -> testing -> live ourselves. Auto-start proved unreliable
+    (broadcast sat in 'ready' with the stream active and healthy), and with the
+    monitor stream on, YouTube wants 'testing' before 'live'. Returns True once
+    live. The stream must already be sending (streamStatus 'active')."""
+    for _ in range(30):                       # stream has to be ingesting first
+        st = service.liveStreams().list(part="status", id=stream_id).execute()
+        if st["items"][0]["status"]["streamStatus"] == "active":
+            break
+        time.sleep(2)
+    else:
+        return False
+    if get(service, broadcast_id)["status"]["lifeCycleStatus"] == "ready":
+        service.liveBroadcasts().transition(
+            broadcastStatus="testing", id=broadcast_id, part="id,status").execute()
+        if not _wait_state(service, broadcast_id, ("testing", "live")):
+            return False
+    if get(service, broadcast_id)["status"]["lifeCycleStatus"] != "live":
+        service.liveBroadcasts().transition(
+            broadcastStatus="live", id=broadcast_id, part="id,status").execute()
+    return _wait_state(service, broadcast_id, ("live",))
 
 
 def link(broadcast_id):

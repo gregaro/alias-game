@@ -85,14 +85,9 @@ def one_run(args, cfg, name, start, service):
     ob = obs.ReqClient(host=cfg["host"], port=cfg["port"],
                        password=cfg["password"], timeout=5)
     ob.start_stream()
-    # start_stream() returns before OBS connects; a bad/empty key fails silently
-    # afterwards. Wait for the broadcast to actually go live, or abort the run.
-    for _ in range(60):
-        time.sleep(2)
-        st = broadcast.get(service, b["id"])["status"]["lifeCycleStatus"]
-        if st == "live":
-            break
-    else:
+    # start_stream() returns before OBS connects, and a bad key fails silently.
+    # Drive the broadcast live ourselves; abort the run if it never gets there.
+    if not broadcast.go_live(service, b["id"], b["contentDetails"]["boundStreamId"]):
         active = ob.get_stream_status().output_active
         say(f"Broadcast never went live (OBS streaming: {active}; check the OBS "
             "stream key). Aborting this run.")
