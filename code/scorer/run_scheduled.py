@@ -1,0 +1,174 @@
+"""run_scheduled.py — run the same episode several times a day, hands-off.
+
+    .venv/bin/python code/scorer/run_scheduled.py --at 14:00 --at 18:00 --at 22:00
+    .venv/bin/python code/scorer/run_scheduled.py --at 14:00 --dry-run
+
+For each time T (local clock; the host video starts at T):
+  T-announce  create an UNLISTED broadcast bound to the stream key, print the
+              link (share it where viewers will find it)
+  T-lead      overlay 'starting soon' countdown, OBS starts streaming
+  T-20s       scorer starts for THIS broadcast and arms
+  T           OBS restarts the avatar Media Source; we sync the scorer
+  after       scorer finishes; stop OBS stream, end the broadcast, set its
+              privacy (--after-privacy, default private), reset the overlay
+
+Needs on the Pi: overlay server running (code/overlay/server.py). On the Mac:
+OBS open with its WebSocket enabled, the stream key set to the channel's
+persistent stream, and the same OBS_* settings in .env as obs_sync.py. Do NOT
+run obs_sync.py alongside — this script syncs the scorer itself.
+
+Each run is its own broadcast, chat and leaderboard; logs are per run already.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta
+
+import obsws_python as obs
+from dotenv import load_dotenv
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))   # code/, for episode.py
+import episode
+import broadcast
+import obs_sync
+from youtube_auth import get_credentials, get_service
+
+load_dotenv(os.path.join(HERE, "../../.env"))
+BASE = f"http://127.0.0.1:{os.environ.get('PORT', 8080)}"
+RESTART = "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"
+
+
+def say(msg):
+    print(f"{datetime.now():%H:%M:%S}  {msg}", flush=True)
+
+
+def http(path, method="GET"):
+    req = urllib.request.Request(BASE + path, data=b"" if method == "POST" else None,
+                                 method=method)
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.loads(r.read() or b"{}")
+
+
+def scorer_status():
+    try:
+        return http("/api/status")["scorer"].get("status")
+    except OSError:
+        return None
+
+
+def today_at(hhmm):
+    h, m = map(int, hhmm.split(":"))
+    t = datetime.now().replace(hour=h, minute=m, second=0, microsecond=0)
+    return t
+
+
+def sleep_until(t):
+    while (left := (t - datetime.now()).total_seconds()) > 0:
+        time.sleep(min(left, 5))
+
+
+def one_run(args, cfg, name, start, service):
+    lead = timedelta(minutes=args.lead)
+    title = f"{args.title} — {start:%H:%M}"
+    sleep_until(start - timedelta(minutes=args.announce))
+    b = broadcast.create(service, title, start.astimezone().isoformat(),
+                         args.privacy, args.stream_id)
+    say(f"Broadcast {b['id']} ({args.privacy}) — share: {broadcast.link(b['id'])}")
+
+    sleep_until(start - lead)
+    http(f"/start/{args.lead:g}")                  # overlay 'starting soon' card
+    ob = obs.ReqClient(host=cfg["host"], port=cfg["port"],
+                       password=cfg["password"], timeout=5)
+    ob.start_stream()
+    say("OBS streaming; broadcast goes live automatically.")
+
+    sleep_until(start - timedelta(seconds=20))
+    scorer = subprocess.Popen(
+        [sys.executable, os.path.join(HERE, "chat_scorer.py"),
+         "--episode", name, "--broadcast-id", b["id"]],
+        stdin=subprocess.DEVNULL)
+    for _ in range(40):                            # wait for 'armed'
+        if scorer_status() == "armed" or scorer.poll() is not None:
+            break
+        time.sleep(0.5)
+    if scorer_status() != "armed":
+        say("Scorer never armed — aborting this run.")
+        scorer.terminate()
+    else:
+        sleep_until(start)
+        ob.trigger_media_input_action(cfg["source"], RESTART)
+        try:
+            http("/api/sync", "POST")
+            say("Video started, scorer synced.")
+        except OSError as e:
+            say(f"SYNC FAILED ({e}) — scorer stays armed; press START on /control.")
+        scorer.wait()
+        say("Scorer finished.")
+
+    time.sleep(args.tail)                          # let the end card sit
+    ob.stop_stream()
+    try:
+        broadcast.end(service, b["id"])
+    except Exception as e:                         # auto-stop may have beaten us to it
+        say(f"end: {str(e)[:80]}")
+    if args.after_privacy != args.privacy:
+        broadcast.set_privacy(service, b["id"], args.after_privacy)
+    http("/start/stop")                            # overlay back to idle
+    say(f"Run done; recording is now {args.after_privacy}.")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    episode.add_argument(p)
+    p.add_argument("--at", action="append", required=True, metavar="HH:MM",
+                   help="local start time of the host video; repeat per run")
+    p.add_argument("--title", default="Alias Quiz")
+    p.add_argument("--lead", type=float, default=5, help="minutes of countdown before the video")
+    p.add_argument("--announce", type=float, default=30, help="minutes before start to create the broadcast and print its link")
+    p.add_argument("--tail", type=float, default=30, help="seconds to hold after the scorer ends")
+    p.add_argument("--privacy", choices=broadcast.PRIVACY, default="unlisted")
+    p.add_argument("--after-privacy", choices=broadcast.PRIVACY, default="private")
+    p.add_argument("--stream-id")
+    p.add_argument("--dry-run", action="store_true")
+    args = p.parse_args()
+
+    name = episode.resolve_name(args.episode)
+    episode.resolve(name)                          # fail loudly on an unknown name
+    now = datetime.now()
+    runs = sorted(today_at(t) for t in args.at)
+    runs = [r for r in runs if r > now + timedelta(minutes=args.lead)] or []
+    skipped = len(args.at) - len(runs)
+    print(f"Episode: {name}")
+    for r in runs:
+        print(f"  run at {r:%H:%M}  (link out {r - timedelta(minutes=args.announce):%H:%M}, "
+              f"countdown from {r - timedelta(minutes=args.lead):%H:%M})")
+    if skipped:
+        print(f"  ({skipped} time(s) skipped: already inside the lead window or past)")
+    if not runs:
+        sys.exit("Nothing to run.")
+    if args.dry_run:
+        return
+
+    cfg = obs_sync.settings()
+    if not cfg:
+        sys.exit("Set OBS_HOST and OBS_SOURCE in .env (see obs_sync.py).")
+    ok, msg = obs_sync.check(cfg)
+    print(("OK  " if ok else "FAIL ") + msg)
+    if not ok:
+        sys.exit(1)
+    try:
+        http("/state")
+    except OSError:
+        sys.exit(f"Overlay server not reachable at {BASE} — start code/overlay/server.py.")
+    service = get_service(get_credentials())
+    for r in runs:
+        one_run(args, cfg, name, r, service)
+
+
+if __name__ == "__main__":
+    main()
