@@ -1,0 +1,227 @@
+=== INTRO (plays BEFORE the clock — record separately) ===
+Ողջո՜ւյն, չատ, բարի գալուստ մեր ամենաուրախ խաղ-շոու։ Կանոնները պարզ են՝ ես նկարագրում եմ բառը հուշումներով, իսկ դուք այն գրում եք չատում։ Որքան արագ ու ճիշտ գուշակեք, այնքան շատ միավոր կվաստակեք: Դե ինչ, պատրաստվեք, մենք սկսում ենք մեր ինտելեկտուալ մարտը։
+
+Windows below are each exactly 25s and run back-to-back with NO gaps. Start the scorer as WINDOW 1 opens; it auto-advances every 25s. Each window reveals the PREVIOUS word's answer at its start (safe — that window is already closed), then hints the current word.
+
+===== WINDOW 1/20 — 25s — SCORING: Խուտուտ տալ =====
+>>> OPEN 0:00  (scorer begins counting «Խուտուտ տալ»)
+[lead-in] Առաջին բառի համար ստեղնաշարերը տաքացրեք, հեշտ է լինելու։
+[teaser]  Թևատակերի ամենամեծ թշնամին։
+[pause 5 seconds]
+[hint]    Այն, ինչ անում ես մատներովդ դիմացինիդ կողոսկրերին կամ ոտնաթաթերին, մինչև նա աղաչի կանգ առնել։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 2/20 — 25s — SCORING: Գրպան =====
+>>> OPEN 0:00  (scorer begins counting «Գրպան»)
+[reveal «Խուտուտ տալ»] Բառը խուտուտ տալն էր: Հուսով եմ՝ էկրանի առաջ ծիծաղից չխեղդվեցիք։
+[lead-in] Տեսնենք, թե այս մեկի վրա որքան արագ կկողմնորոշվեք:
+[teaser]  Ձմռանը՝ ձեռքերիդ ամենատաք ապաստարանը:
+[pause 5 seconds]
+[hint]    Հագուստիդ այն մասը, որը ծակվելու դեպքում մանրադրամդ հաստատ կհայտնվի կոշիկիդ մեջ:
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 3/20 — 25s — SCORING: Ստորագրություն =====
+>>> OPEN 0:00  (scorer begins counting «Ստորագրություն»)
+[reveal «Գրպան»] Այդ խաբկանքը գրպանն էր: Կանայք հաստատ առաջինը գուշակեցին, թե ինչի մասին է խոսքը:
+[lead-in] Երրորդ բառը պահանջում է մի փոքր ավելի լուրջ մոտեցում։
+[teaser]  Քո ամենաանձնական անհասկանալի խզբզոցը
+[pause 5 seconds]
+[hint]    Անձամբ քո ձեռքով թողած յուրահատուկ հետքը, որով հաստատում ես համաձայնությունդ կարևոր թղթերի վերջում
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 4/20 — 25s — SCORING: Կոճակ =====
+>>> OPEN 0:00  (scorer begins counting «Կոճակ»)
+[reveal «Ստորագրություն»] Այդ խզբզոցը ստորագրությունն էր: Խոստովանեք, որ դպրոցում շատ եք փորձել կեղծել ծնողներիդ ձեռագիրը օրագրում:
+[lead-in] Շարունակում ենք, հաջորդի համար ուշադրություն ու լավ ռեակցիա է պետք:
+[teaser]  Խորովածից հետո պոկվող վտանգը։
+[pause 5 seconds]
+[hint]    Վերելակում սա մատով ես սեղմում, իսկ բաճկոնիդ վրա՝ թելով ու ասեղով ես ամրացնում։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 5/20 — 25s — SCORING: Բաժակ =====
+>>> OPEN 0:00  (scorer begins counting «Բաժակ»)
+[reveal «Կոճակ»] Ճիշտ պատասխանն է կոճակ։ Խորովածից հետո հատկապես պետք է զգույշ լինել դրա հետ:
+[lead-in] Դե ինչ, հավաքվեք, այս մեկը միանգամից կրահելու եք:
+[teaser]  Գինու և շուրթերի հավատարիմ միջնորդը։
+[pause 5 seconds]
+[hint]    Հենց սրա մեջ ես լցնում քո սիրած գինին կամ սառը ջուրը, որ խմես։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 6/20 — 25s — SCORING: Վարսավիր =====
+>>> OPEN 0:00  (scorer begins counting «Վարսավիր»)
+[reveal «Բաժակ»] Այդ հավատարիմ միջնորդը բաժակն էր: Քեֆերի սիրահարներն արդեն զնգացրին էկրանի առաջ:
+[lead-in] Հաջորդի համար մի հատ խորը շունչ քաշեք ու կենտրոնացեք։
+[teaser]  Մկրատով զինված անվճար հոգեբան։
+[pause 5 seconds]
+[hint]    Սրահի այն վարպետը, ով քեզ թիկնոց է հագցնում և գործն ավարտելիս հայելիով ցույց է տալիս ծոծրակդ։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 7/20 — 25s — SCORING: Շլանգ =====
+>>> OPEN 0:00  (scorer begins counting «Շլանգ»)
+[reveal «Վարսավիր»] Այդ անվճար հոգեբանը վարսավիրն էր: Բոլորս էլ ունենք այն դառը փորձը, երբ երկու սանտիմետրը դառնում է զրո:
+[lead-in] Տեսնենք՝ այս մեկը ով ամենաարագը կգրի չատում:
+[teaser]  Ամառանոցի ռետինե օձը։
+[pause 5 seconds]
+[hint]    Այն երկար ռետինը, որի անունով սիրում ենք կոչել իրենց հիմարի տեղ դնող մարդկանց։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 8/20 — 25s — SCORING: Գառնի =====
+>>> OPEN 0:00  (scorer begins counting «Գառնի»)
+[reveal «Շլանգ»] Բառը շլանգն էր: Հիմա չասեք, թե կյանքում գոնե մեկ անգամ ձեզ այս իրի տեղը չեք դրել։
+[lead-in] Մի փոքր փոխում ենք տրամադրությունը, բայց տեմպը չենք գցում:
+[teaser]  Անդունդի եզրի հայկական Պարթենոնը։
+[pause 5 seconds]
+[hint]    Մեր միակ կանգուն հեթանոսական տաճարն է, որի անմիջապես տակ գտնվում է հայտնի Քարերի սիմֆոնիան։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 9/20 — 25s — SCORING: Ճկույթ =====
+>>> OPEN 0:00  (scorer begins counting «Ճկույթ»)
+[reveal «Գառնի»] Սա, իհարկե, Գառնին էր: Դպրոցական էքսկուրսիաների լավագույն հուշերն արթնացան, չէ՞:
+[lead-in] Պատրաստվեք, հաջորդը կարող է մի քիչ խճճել ձեզ:
+[teaser]  Թեյ խմելիս արիստոկրատաբար տնկվողը։
+[pause 5 seconds]
+[hint]    Ձեռքիդ ամենափոքրն է, որի գլխավոր գործը հիմա ծանր սմարթֆոնը տակից պահելն է։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 10/20 — 25s — SCORING: Կայծակ =====
+>>> OPEN 0:00  (scorer begins counting «Կայծակ»)
+[reveal «Ճկույթ»] Ճիշտ պատասխանն է ճկույթ։ Նայեք ձեր հեռախոսին՝ հաստատ հենց հիմա այս մատով եք այն պահում:
+[lead-in] Հասանք տասներորդ բառին, այստեղ արագություն է պետք։
+[teaser]  Ամպրոպի ամենապայծառ պահը։
+[pause 5 seconds]
+[hint]    Ձայնից միշտ առաջ եկող միակ շողն է, որ կրակում է ու կորչում։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 11/20 — 25s — SCORING: Մհեր Մկրտչյան =====
+>>> OPEN 0:00  (scorer begins counting «Մհեր Մկրտչյան»)
+[reveal «Կայծակ»] Այդ շողը կայծակն էր: Լավ է, որ դրա ձայնից միայն փոքր ժամանակ էինք վախենում:
+[lead-in] Այս մեկի ժամանակ չատը հաստատ կպայթի ճիշտ պատասխաններից:
+[teaser]  Լույսը վառողն ու մարողը։
+[pause 5 seconds]
+[hint]    Գյումրեցի այս հանճարին բոլորս մինչև հիմա սիրով պարզապես Ֆրունզիկ ենք անվանում։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 12/20 — 25s — SCORING: Տոլմա =====
+>>> OPEN 0:00  (scorer begins counting «Տոլմա»)
+[reveal «Մհեր Մկրտչյան»] Այդ հանճարը Մհեր Մկրտչյանն էր: Ֆրունզիկին չճանաչելն ուղղակի անհնար կլիներ:
+[lead-in] Անցնում ենք առաջ, բոլորիդ ուշադրությունն եմ խնդրում:
+[teaser]  Սխտոր-մածունի մեջ սուզվող գլանակներ։
+[pause 5 seconds]
+[hint]    Խաղողի կամ կաղամբի տերևի մեջ փաթաթած միս, որը հաջորդ օրը սառնարանից թռցնելն ամենահամեղն է։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 13/20 — 25s — SCORING: Հաքեր =====
+>>> OPEN 0:00  (scorer begins counting «Հաքեր»)
+[reveal «Տոլմա»] Բառը տոլման էր: Եթե հիմա սառնարանից սառը կտոր գողանալու ցանկություն առաջացավ, ես մեղավոր չեմ:
+[lead-in] Այս մեկը հատկապես արդիական է, տեսնենք ով կգուշակի։
+[teaser]  Գիշեր, կապյուշոն, ապօրինի մուտք։
+[pause 5 seconds]
+[hint]    Անձ, ով սեղմելով ստեղնաշարը՝ կարող է խափանել բանկի անվտանգությունը։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 14/20 — 25s — SCORING: Շարֆ =====
+>>> OPEN 0:00  (scorer begins counting «Շարֆ»)
+[reveal «Հաքեր»] Այդ գիշերային տիպը հաքերն էր: Բայց խնդրում եմ, նախկինների գաղտնաբառերը հանգիստ թողեք:
+[lead-in] Չենք թուլանում, անցնում ենք հաջորդ կնճռոտ հարցին։
+[teaser]  Տատիկի գործած բրդյա օձ:
+[pause 5 seconds]
+[hint]    Ձմռանը վզիդ ես գցում, որ կոկորդդ չցավի, կամ ուղղակի ոճային երևաս:
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 15/20 — 25s — SCORING: Դոմոֆոն =====
+>>> OPEN 0:00  (scorer begins counting «Դոմոֆոն»)
+[reveal «Շարֆ»] Ճիշտ պատասխանն էր շարֆ։ Տատիկի գործած բրդյա օձն իրականում շատ տաքուկ բան է:
+[lead-in] Նորից կենտրոնանում ենք, այս անգամ կարող է մի քիչ դժվար լինել։
+[teaser]  Շքամուտքի անխղճաբար ծղրտացող պահակը։
+[pause 5 seconds]
+[hint]    Տանիցդ կոճակը սեղմում ես, որ շենքի գլխավոր դուռը ճռռալով բացվի հյուրերիդ առաջ։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 16/20 — 25s — SCORING: Կոկորդիլոս =====
+>>> OPEN 0:00  (scorer begins counting «Կոկորդիլոս»)
+[reveal «Դոմոֆոն»] Բառը դոմոֆոնն էր: Անկեղծ ասեք՝ քանի՞ անգամ եք ձևացրել, թե իբր բանալին փնտրում եք, որ հարևանը դուռը բացի:
+[lead-in] Այս մեկն իմ սիրելիներից է, համոզված եմ՝ դուք էլ կհավանեք։
+[teaser]  Կեղծ արցունքների գլխավոր վարպետը։
+[pause 5 seconds]
+[hint]    Նեղոսի ջրերում թաքնվող այս կանաչ հսկան անսպասելի հարձակվում է ափին՝ լայն բացելով իր ահռելի երախը։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 17/20 — 25s — SCORING: Բամբակ =====
+>>> OPEN 0:00  (scorer begins counting «Բամբակ»)
+[reveal «Կոկորդիլոս»] Այդ գիշատիչը կոկորդիլոսն էր: Կեղծ արցունքներ թափելու մեջ դրան հավասարը չկա:
+[lead-in] Մոտենում ենք ավարտին, ամեն միավորն այստեղ ոսկու արժեք ունի:
+[teaser]  Դաշտերից հավաքվող սպիտակ փափկություն։
+[pause 5 seconds]
+[hint]    Դեղատուփի այն սպիտակ, փափուկ գնդիկն է, որի վրա սպիրտ են լցնում վերքը մաքրելիս։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 18/20 — 25s — SCORING: Սանտեխնիկ =====
+>>> OPEN 0:00  (scorer begins counting «Սանտեխնիկ»)
+[reveal «Բամբակ»] Այդ սպիտակ փափկությունը բամբակն էր: Տատիկների ծանր վերմակների տակ քնելն էլ ուրիշ հաճույք էր, համաձայնեք:
+[lead-in] Նախավերջին բառերն ենք խաղում, ժամանակ մի՛ կորցրեք մտածելու վրա։
+[teaser]  Սուպեր Մարիոյի բուն մասնագիտությունը։
+[pause 5 seconds]
+[hint]    Միակ մասնագետը, ով կփրկի իրավիճակը, երբ զուգարանակոնքը խցանվել է, իսկ խողովակները՝ պայթել։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 19/20 — 25s — SCORING: Արամ Խաչատրյան =====
+>>> OPEN 0:00  (scorer begins counting «Արամ Խաչատրյան»)
+[reveal «Սանտեխնիկ»] Այդ փրկիչը սանտեխնիկն էր: Սուպեր Մարիոն հաստատ այս գործի ամենահայտնի ներկայացուցիչն է աշխարհում:
+[lead-in] Ահա և նախավերջին առաջադրանքը, ուշադիր լսեք։
+[teaser]  Կապույտ թղթադրամ, սուսերներ ու դիմակներ։
+[pause 5 seconds]
+[hint]    Այն կոմպոզիտորն է, ում նկարով հին հիսուն դրամանոցով ժամանակին դպրոցի բուֆետում արքա էիր։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+===== WINDOW 20/20 — 25s — SCORING: Շամպուն =====
+>>> OPEN 0:00  (scorer begins counting «Շամպուն»)
+[reveal «Արամ Խաչատրյան»] Ճիշտ պատասխանն է Արամ Խաչատրյան։ Հիսուն դրամանոցի ժամանակները հիշողները հաստատ ժպտացին:
+[lead-in] Եվ մեր վերջին բառն այսօրվա համար, ցույց տվեք ձեր ողջ արագությունը։
+[teaser]  Գովազդի ծածանվող վարսերի գաղտնիքը
+[pause 5 seconds]
+[hint]    Սրանով ես լվանում մազերդ լոգախցիկում, որպեսզի հաջորդ օրն առավոտյան դրանք նորից յուղոտվեն։
+[pause 10 seconds]  (guessing time, before the next reveal)
+[viewers keep typing until the window ends]
+<<< CLOSE 0:25  (next window opens immediately)
+
+=== OUTRO (after the last window closes) ===
+[reveal «Շամպուն»] Վերջին բառը շամպունն էր: Այդ «առանց արցունքների» գրվածքն իրականում դարի ամենամեծ սուտն է, բոլորս էլ գիտենք:
+Այսքանով մեր խաղն ավարտվեց։ Շնորհավորում եմ առաջատարների աղյուսակում հայտնվածներին, դուք իսկապես անգերազանցելի էիք: Կհանդիպենք հաջորդ էպիզոդում, որտեղ նոր բառերն ու հումորն արդեն սպասում են ձեզ։ Լա՛վ մնացեք։
