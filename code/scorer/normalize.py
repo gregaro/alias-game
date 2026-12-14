@@ -28,8 +28,26 @@ import unicodedata
 # wrong word), so we don't go there. Below the length floor, one edit is a
 # large fraction of the string — "գազ" at distance 1 matches half the
 # alphabet's worth of unrelated short guesses, so short answers stay exact.
-FUZZY_MIN_LENGTH = 5
-FUZZY_MAX_DISTANCE = 1
+#
+# 2026-12-11: loosened to a tiered rule — 4+ chars forgive 1 edit, 8+ chars
+# forgive 2 (a long word has room for two slips before it looks like another
+# word). Collisions between words are re-checked in generate_questions.py.
+FUZZY_MIN_LENGTH = 4
+FUZZY_MAX_DISTANCE = 2          # the most any answer can ever forgive
+FUZZY_LONG_LENGTH = 8
+
+
+def fuzzy_limit(n: int) -> int:
+    """Edits forgiven on a normalized answer of n characters."""
+    if n >= FUZZY_LONG_LENGTH:
+        return 2
+    return 1 if n >= FUZZY_MIN_LENGTH else 0
+
+
+def fuzzy_close(a: str, b: str) -> bool:
+    """True if one normalized string is within the other's typo tolerance."""
+    lim = max(fuzzy_limit(len(a)), fuzzy_limit(len(b)))
+    return lim > 0 and edit_distance(a, b) <= lim
 
 
 def edit_distance(a: str, b: str, cap: int = 3) -> int:
@@ -102,7 +120,8 @@ def matches(message: str, accepted: list[str]) -> bool:
         na = normalize(a)
         if msg == na:
             return True
-        if len(na) >= FUZZY_MIN_LENGTH and edit_distance(msg, na) <= FUZZY_MAX_DISTANCE:
+        lim = fuzzy_limit(len(na))
+        if lim and edit_distance(msg, na) <= lim:
             return True
     return False
 
@@ -131,6 +150,12 @@ if __name__ == "__main__":
         # Short answers stay exact even at distance 1 — a 3-letter word one
         # edit away covers too much of the alphabet to mean anything.
         ("գաս", ["գազ"], False),
+        # Tiered: 4-7 chars forgive 1 edit, 8+ forgive 2.
+        ("սևն", ["սևան"], True),
+        ("սվն", ["սևան"], False),
+        ("Վարդավարր", ["Վարդավառ"], True),
+        ("Մարդավարր", ["Վարդավառ"], False),
+        ("Ալբերտ Էյնշտայն", ["Ալբերտ Էյնշտեյն"], True),
     ]
     ok = 0
     for msg, acc, expect in cases:

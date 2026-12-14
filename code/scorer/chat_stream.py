@@ -52,7 +52,18 @@ def consume(scorer, token_provider, page_token=None) -> bool:
     failures = 0
     backoff = 1
 
-    with grpc.secure_channel(ENDPOINT, grpc.ssl_channel_credentials()) as channel:
+    # Keepalive pings are what notice a DEAD connection. Without them, a stream
+    # the server/NAT silently closed (socket stuck in CLOSE-WAIT) blocks the
+    # `for response in StreamList` loop forever: no error, no messages, no
+    # reconnect — seen live on ep13, zero chat reached the scorer. With them
+    # the call fails UNAVAILABLE and the loop below resumes at page_token.
+    options = [
+        ("grpc.keepalive_time_ms", 20000),
+        ("grpc.keepalive_timeout_ms", 10000),
+        ("grpc.keepalive_permit_without_calls", 1),
+    ]
+    with grpc.secure_channel(ENDPOINT, grpc.ssl_channel_credentials(),
+                             options=options) as channel:
         stub = stream_list_pb2_grpc.V3DataLiveChatMessageServiceStub(channel)
 
         while scorer.running:

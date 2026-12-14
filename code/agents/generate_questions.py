@@ -26,7 +26,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))        # code/, for episode.py
 import episode
 sys.path.insert(0, str(HERE.parent / "scorer"))   # code/scorer/, for normalize.py
-from normalize import normalize, matches, edit_distance, FUZZY_MIN_LENGTH, FUZZY_MAX_DISTANCE
+from normalize import normalize, matches, fuzzy_close
 from new_episode import TIMELINE_TEMPLATE
 
 DEFAULTS = {"window_seconds": 25, "points": [10, 8, 7, 6, 5, 4, 3, 2],
@@ -76,8 +76,7 @@ def _clashes_with_other_word(variant: str, word: str, questions: list[dict]) -> 
             continue
         for a in q["answers"]:
             na = normalize(a)
-            if nv == na or (len(nv) >= FUZZY_MIN_LENGTH and len(na) >= FUZZY_MIN_LENGTH
-                            and edit_distance(nv, na) <= FUZZY_MAX_DISTANCE):
+            if nv == na or fuzzy_close(nv, na):
                 return q["word"]
     return None
 
@@ -143,8 +142,8 @@ def review_proposals(questions: list[dict], proposals: dict[str, list[str]]) -> 
 
 def check_collisions(questions: list[dict]) -> None:
     """Refuse to write an episode where two DIFFERENT words could score off
-    the same chat message. scorer.matches() now accepts one-character typos
-    on answers >= FUZZY_MIN_LENGTH chars (see normalize.py), so it is no
+    the same chat message. scorer.matches() now accepts small typos
+    (tiered by length, see fuzzy_limit) (see normalize.py), so it is no
     longer enough to check exact strings — two words' answers could also be
     close enough in edit distance to blur into each other. Checked against
     all three existing episodes when this landed: zero collisions, either
@@ -163,12 +162,11 @@ def check_collisions(questions: list[dict]) -> None:
 
     # Fuzzy: close enough in edit distance that the SAME typo the scorer now
     # forgives on one word would also land inside another word's tolerance.
-    long_entries = [(w, na) for w, na in entries if len(na) >= FUZZY_MIN_LENGTH]
-    for (w1, a1), (w2, a2) in itertools.combinations(long_entries, 2):
-        if w1 != w2 and edit_distance(a1, a2) <= FUZZY_MAX_DISTANCE:
+    for (w1, a1), (w2, a2) in itertools.combinations(entries, 2):
+        if w1 != w2 and fuzzy_close(a1, a2):
             raise SystemExit(
-                f"Fuzzy answer collision: {w1!r}'s answer {a1!r} is only "
-                f"{FUZZY_MAX_DISTANCE} edit(s) from {w2!r}'s answer {a2!r} — "
+                f"Fuzzy answer collision: {w1!r}'s answer {a1!r} is within "
+                f"typo range of {w2!r}'s answer {a2!r} — "
                 "a chat typo could score the wrong word. Fix one of them "
                 "before running the show.")
 

@@ -97,9 +97,9 @@ DOMAINS = [
 ]
 
 
-def recent_words(max_runs: int = 3) -> list[str]:
+def recent_words(max_runs: int = 6) -> list[str]:
     """Words from the last few research runs (one run per show, so this is
-    a ~3-show window). Older words are fair game again — with fresh hints
+    a ~6-show window (was 3; raised 2026-12-12 after repeats)). Older words are fair game again — with fresh hints
     a reused word is a different puzzle, and an all-time ban starves the
     pool. The skill additionally allows ~1 repeat even inside the window.
 
