@@ -20,6 +20,7 @@ run obs_sync.py alongside — this script syncs the scorer itself.
 Each run is its own broadcast, chat and leaderboard; logs are per run already.
 """
 import argparse
+import glob
 import json
 import os
 import subprocess
@@ -72,6 +73,19 @@ def sleep_until(t):
         time.sleep(min(left, 5))
 
 
+def review(name):
+    """Print + save review_log's verdict for the newest log of this episode,
+    so each run's missing spellings are on record without a manual step."""
+    logs = sorted(glob.glob(os.path.join(HERE, "..", "logs", name, "*.jsonl")))
+    if not logs:
+        return
+    out = subprocess.run([sys.executable, os.path.join(HERE, "review_log.py"), logs[-1]],
+                         capture_output=True, text=True).stdout
+    with open(logs[-1].replace(".jsonl", ".review.txt"), "w") as f:
+        f.write(out)
+    print(out, flush=True)
+
+
 def one_run(args, cfg, name, start, service):
     lead = timedelta(minutes=args.lead)
     title = f"{args.title} — {start:%H:%M}"
@@ -80,6 +94,28 @@ def one_run(args, cfg, name, start, service):
                          args.privacy, args.stream_id)
     say(f"Broadcast {b['id']} ({args.privacy}) — share: {broadcast.link(b['id'])}")
 
+    try:
+        _run_body(args, cfg, name, start, service, b, lead)
+    except Exception as e:
+        # A crash mid-run must not leave OBS streaming and the broadcast live
+        # into the next scheduled slot.
+        say(f"RUN FAILED ({type(e).__name__}: {str(e)[:120]}) — cleaning up.")
+        _cleanup(args, cfg, service, b)
+        raise
+
+
+def _cleanup(args, cfg, service, b):
+    for fn in (lambda: obs.ReqClient(host=cfg["host"], port=cfg["port"],
+                                     password=cfg["password"], timeout=5).stop_stream(),
+               lambda: broadcast.end(service, b["id"]),
+               lambda: http("/start/stop")):
+        try:
+            fn()
+        except Exception as e:
+            say(f"cleanup: {str(e)[:80]}")
+
+
+def _run_body(args, cfg, name, start, service, b, lead):
     sleep_until(start - lead)
     http(f"/start/{args.lead:g}")                  # overlay 'starting soon' card
     ob = obs.ReqClient(host=cfg["host"], port=cfg["port"],
@@ -119,6 +155,7 @@ def one_run(args, cfg, name, start, service):
             say(f"SYNC FAILED ({e}) — scorer stays armed; press START on /control.")
         scorer.wait()
         say("Scorer finished.")
+        review(name)
 
     time.sleep(args.tail)                          # let the end card sit
     ob.stop_stream()
