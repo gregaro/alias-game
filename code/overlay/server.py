@@ -188,6 +188,7 @@ def start_countdown(value):
     if value == "stop":
         s["phase"] = "idle"
         s["starts_at"] = None
+        s["leaderboard"] = []      # idle still draws the board: wipe last game's winner
     else:
         clock = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?(am|pm)", value.lower())
         clock_24 = re.fullmatch(r"(\d{1,2}):(\d{2})", value)

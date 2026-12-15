@@ -86,6 +86,21 @@ def review(name):
     print(out, flush=True)
 
 
+def ensure_custom_rtmp(ob):
+    """OBS's built-in 'YouTube - RTMPS' service pops a 'select broadcast' dialog
+    on Start Streaming that no WebSocket call can click, so StartStream is
+    accepted and nothing happens. We bind the broadcast through the API
+    ourselves, so the plain Custom service (same server + key) is all we need."""
+    v = ob.get_stream_service_settings()
+    if v.stream_service_type == "rtmp_custom":
+        return
+    st = v.stream_service_settings
+    ob.set_stream_service_settings("rtmp_custom", {
+        "server": st.get("server") or "rtmps://a.rtmps.youtube.com:443/live2",
+        "key": st.get("key", ""), "use_auth": False})
+    say("OBS stream service switched to Custom RTMP (no broadcast dialog).")
+
+
 def one_run(args, cfg, name, start, service):
     lead = timedelta(minutes=args.lead)
     title = f"{args.title} — {start:%H:%M}"
@@ -120,6 +135,7 @@ def _run_body(args, cfg, name, start, service, b, lead):
     http(f"/start/{args.lead:g}")                  # overlay 'starting soon' card
     ob = obs.ReqClient(host=cfg["host"], port=cfg["port"],
                        password=cfg["password"], timeout=5)
+    ensure_custom_rtmp(ob)
     ob.start_stream()
     # start_stream() returns before OBS connects, and a bad key fails silently.
     # Drive the broadcast live ourselves; abort the run if it never gets there.
