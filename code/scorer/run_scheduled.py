@@ -212,6 +212,7 @@ def main():
         http("/state")
     except OSError:
         sys.exit(f"Overlay server not reachable at {BASE} — start code/overlay/server.py.")
+    http("/start/stop")                            # drop any leftover end card now, not at countdown time
     service = get_service(get_credentials())
     for r in runs:
         one_run(args, cfg, name, r, service)
