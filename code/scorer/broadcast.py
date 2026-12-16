@@ -15,6 +15,7 @@ means only invited accounts — nobody else could join a later run.)
 
 Quota (approx, units): insert 50, bind 50, transition 50, list 1, update 50.
 """
+from googleapiclient.errors import HttpError
 import argparse
 import sys
 import time
@@ -98,6 +99,18 @@ def _wait_state(service, broadcast_id, want, tries=30):
     return False
 
 
+def _transition(service, broadcast_id, status):
+    """Ask for a lifecycle state. YouTube can move the broadcast on its own
+    (auto-start) between our read and our call, which answers 403
+    'redundantTransition' — that is the state we wanted, not a failure."""
+    try:
+        service.liveBroadcasts().transition(
+            broadcastStatus=status, id=broadcast_id, part="id,status").execute()
+    except HttpError as e:
+        if "redundantTransition" not in str(e):
+            raise
+
+
 def go_live(service, broadcast_id, stream_id):
     """Drive ready -> testing -> live ourselves. Auto-start proved unreliable
     (broadcast sat in 'ready' with the stream active and healthy), and with the
@@ -111,13 +124,11 @@ def go_live(service, broadcast_id, stream_id):
     else:
         return False
     if get(service, broadcast_id)["status"]["lifeCycleStatus"] == "ready":
-        service.liveBroadcasts().transition(
-            broadcastStatus="testing", id=broadcast_id, part="id,status").execute()
+        _transition(service, broadcast_id, "testing")
         if not _wait_state(service, broadcast_id, ("testing", "live")):
             return False
     if get(service, broadcast_id)["status"]["lifeCycleStatus"] != "live":
-        service.liveBroadcasts().transition(
-            broadcastStatus="live", id=broadcast_id, part="id,status").execute()
+        _transition(service, broadcast_id, "live")
     return _wait_state(service, broadcast_id, ("live",))
 
 
