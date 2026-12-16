@@ -56,8 +56,22 @@ def create(service, title, start_iso=None, privacy="unlisted", stream_id=None,
         # when it stops, so no transition call per run.
         "contentDetails": {"enableAutoStart": auto, "enableAutoStop": auto},
     }
-    b = service.liveBroadcasts().insert(
-        part="snippet,status,contentDetails", body=body).execute()
+    # Latency is a CREATE-time setting. 'normal' (the default) plays ~20-30s
+    # behind, so viewers answer after the scorer's window has closed — the
+    # ep13 test marked correct answers 'late' for exactly that reason. Ask for
+    # the fastest tier YouTube accepts; ultraLow is incompatible with DVR.
+    b = None
+    for latency, dvr in (("ultraLow", False), ("low", True), ("normal", True)):
+        body["contentDetails"].update(latencyPreference=latency, enableDvr=dvr)
+        try:
+            b = service.liveBroadcasts().insert(
+                part="snippet,status,contentDetails", body=body).execute()
+            print(f"Broadcast latency: {latency}", flush=True)
+            break
+        except HttpError as e:
+            print(f"latency {latency} refused ({str(e)[:80]})", flush=True)
+    if b is None:
+        raise RuntimeError("could not create the broadcast at any latency")
     stream = pick_stream(service, stream_id)
     return service.liveBroadcasts().bind(
         id=b["id"], part="id,snippet,status,contentDetails",
