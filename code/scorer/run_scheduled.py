@@ -42,6 +42,7 @@ from youtube_auth import get_credentials, get_service
 load_dotenv(os.path.join(HERE, "../../.env"))
 BASE = f"http://127.0.0.1:{os.environ.get('PORT', 8080)}"
 RESTART = "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART"
+STOP = "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP"
 
 
 def say(msg):
@@ -136,6 +137,9 @@ def _run_body(args, cfg, name, start, service, b, lead):
     ob = obs.ReqClient(host=cfg["host"], port=cfg["port"],
                        password=cfg["password"], timeout=5)
     ensure_custom_rtmp(ob)
+    # A video left playing by an earlier or cancelled run would go out under
+    # the countdown mid-episode; the restart at T is what starts it.
+    ob.trigger_media_input_action(cfg["source"], STOP)
     ob.start_stream()
     # start_stream() returns before OBS connects, and a bad key fails silently.
     # Drive the broadcast live ourselves; abort the run if it never gets there.
