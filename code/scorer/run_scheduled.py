@@ -63,10 +63,27 @@ def scorer_status():
         return None
 
 
-def today_at(hhmm):
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def expand(spec, days, now):
+    """One --at spec -> the datetimes it means.
+      HH:MM            every day for the next `days` days (today included)
+      Mon 18:00        that weekday, in the next `days` days
+      2026-12-16 18:00 that exact date
+    """
+    parts = spec.split()
+    hhmm = parts[-1]
     h, m = map(int, hhmm.split(":"))
-    t = datetime.now().replace(hour=h, minute=m, second=0, microsecond=0)
-    return t
+    at = lambda d: d.replace(hour=h, minute=m, second=0, microsecond=0)
+    if len(parts) == 2 and parts[0][:3].lower() in WEEKDAYS:
+        wd = WEEKDAYS.index(parts[0][:3].lower())
+        return [at(now + timedelta(days=i)) for i in range(days)
+                if (now + timedelta(days=i)).weekday() == wd]
+    if len(parts) == 2:
+        d = datetime.strptime(parts[0], "%Y-%m-%d")
+        return [at(d)]
+    return [at(now + timedelta(days=i)) for i in range(days)]
 
 
 def sleep_until(t):
@@ -192,8 +209,11 @@ def _run_body(args, cfg, name, start, service, b, lead):
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     episode.add_argument(p)
-    p.add_argument("--at", action="append", required=True, metavar="HH:MM",
-                   help="local start time of the host video; repeat per run")
+    p.add_argument("--at", action="append", required=True, metavar="SPEC",
+                   help='local start of the host video; repeat per run. "18:00" '
+                        '(daily over --days), "Mon 18:00", or "2026-12-16 18:00"')
+    p.add_argument("--days", type=int, default=1,
+                   help="spread bare HH:MM / weekday specs over this many days (7 = a week)")
     p.add_argument("--title", default="Alias Quiz")
     p.add_argument("--lead", type=float, default=5, help="minutes of countdown before the video")
     p.add_argument("--announce", type=float, default=30, help="minutes before start to create the broadcast and print its link")
@@ -207,12 +227,12 @@ def main():
     name = episode.resolve_name(args.episode)
     episode.resolve(name)                          # fail loudly on an unknown name
     now = datetime.now()
-    runs = sorted(today_at(t) for t in args.at)
-    runs = [r for r in runs if r > now + timedelta(minutes=args.lead)] or []
-    skipped = len(args.at) - len(runs)
+    every = sorted({t for spec in args.at for t in expand(spec, args.days, now)})
+    runs = [r for r in every if r > now + timedelta(minutes=args.lead)]
+    skipped = len(every) - len(runs)
     print(f"Episode: {name}")
     for r in runs:
-        print(f"  run at {r:%H:%M}  (link out {r - timedelta(minutes=args.announce):%H:%M}, "
+        print(f"  run {r:%a %d %b %H:%M}  (link out {r - timedelta(minutes=args.announce):%H:%M}, "
               f"countdown from {r - timedelta(minutes=args.lead):%H:%M})")
     if skipped:
         print(f"  ({skipped} time(s) skipped: already inside the lead window or past)")
@@ -233,9 +253,14 @@ def main():
     except OSError:
         sys.exit(f"Overlay server not reachable at {BASE} — start code/overlay/server.py.")
     http("/start/stop")                            # drop any leftover end card now, not at countdown time
-    service = get_service(get_credentials())
     for r in runs:
-        one_run(args, cfg, name, r, service)
+        # Fresh credentials per run: the process may live for a week, and one
+        # bad run (YouTube hiccup, OBS down) must not cancel the ones after it.
+        try:
+            one_run(args, cfg, name, r, get_service(get_credentials()))
+        except Exception as e:
+            say(f"Run at {r:%a %H:%M} FAILED ({type(e).__name__}: {str(e)[:100]}); "
+                "continuing with the next slot.")
 
 
 if __name__ == "__main__":
